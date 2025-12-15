@@ -1,0 +1,79 @@
+# This "input" configures a global authorization rule to enable public access to
+# all models in this schema. Learn more about authorization rules here: https://docs.amplify.aws/cli/graphql/authorization-rules
+input AMPLIFY { globalAuthRule: AuthRule = { allow: public } } # FOR TESTING ONLY!
+
+# Post Model
+type Post @model
+  @auth(
+    rules: [
+      { allow: private, operations: [read] }, # Allow all authenticated users to see posts
+      { allow: owner, operations: [create, update, delete, read] }, # Allow owners users to manage their posts
+    ]
+  ) {
+  id: ID! @primaryKey
+  action: String
+  caption: String
+  location: String
+}
+
+type feed @model
+  @auth(
+    rules: [
+      { allow: private, operations: [read] }
+    ]
+  ) {
+  id: ID! @primaryKey
+  check: Boolean
+  postID: String
+  similarities: [Similarity]
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type Similarity {
+  id: String!
+  similarity: Float!
+  caption: String!
+  location: String!
+  owner: String!
+}
+
+# Users Model (Synced with Cognito)
+type User @model
+  @auth(
+    rules: [
+      { allow: private, operations: [read] } # Allow all authenticated users to see other user profiles
+      # { allow: owner, operations: [create, update, delete, read] } # Allow owners to manage their own profiles
+    ]
+  ) {
+  id: ID! @primaryKey
+  username: String!
+  email: String!
+  profilePictureUrl: String
+  address: String
+  birthdate: AWSDate
+  gender: String
+  name: String
+  phoneNumber: String
+  preferredUsername: String
+  picture: String
+  profile: String
+  updatedAt: AWSDateTime!
+  createdAt: AWSDateTime!
+}
+
+# Friends Model
+type Friend @model
+  @auth(
+    rules: [
+      { allow: owner, operations: [create, update, delete, read] }, # Users can manage their own friend requests
+      { allow: private, operations: [read] } # Allow authenticated users to view friends
+    ]
+  ) {
+  userId: ID! @primaryKey # The ID of the user initiating the request
+  friendId: ID! @index(name: "byFriend", sortKeyFields: ["status"]) # The ID of the friend
+  status: String! # Status of the friendship: pending, accepted, rejected
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+

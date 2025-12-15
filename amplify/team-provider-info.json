@@ -1,0 +1,41 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-chrono-dev-a5abf-authRole",
+      "UnauthRoleArn": "arn:aws:iam::051826693962:role/amplify-chrono-dev-a5abf-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::051826693962:role/amplify-chrono-dev-a5abf-authRole",
+      "Region": "us-east-1",
+      "DeploymentBucketName": "amplify-chrono-dev-a5abf-deployment",
+      "UnauthRoleName": "amplify-chrono-dev-a5abf-unauthRole",
+      "StackName": "amplify-chrono-dev-a5abf",
+      "StackId": "arn:aws:cloudformation:us-east-1:051826693962:stack/amplify-chrono-dev-a5abf/842ec6d0-b348-11ef-8e76-0affe3b3a349",
+      "AmplifyAppId": "dd9ne585r5io0",
+      "AuthTriggerTemplateURL": "https://s3.amazonaws.com/amplify-chrono-dev-a5abf-deployment/amplify-cfn-templates/auth/auth-trigger-cloudformation-template.json"
+    },
+    "categories": {
+      "auth": {
+        "chronoccabea91": {}
+      },
+      "function": {
+        "S3Trigger8ea9405b": {
+          "deploymentBucketName": "amplify-chrono-dev-a5abf-deployment",
+          "s3Key": "amplify-builds/S3Trigger8ea9405b-2b4d70655367744d6530-build.zip"
+        },
+        "chronoccabea91PostAuthentication": {
+          "deploymentBucketName": "amplify-chrono-dev-a5abf-deployment",
+          "s3Key": "amplify-builds/chronoccabea91PostAuthentication-56436e7a556b7230707a-build.zip"
+        },
+        "chronoccabea91PostConfirmation": {
+          "deploymentBucketName": "amplify-chrono-dev-a5abf-deployment",
+          "s3Key": "amplify-builds/chronoccabea91PostConfirmation-476a3870654a59514a62-build.zip"
+        }
+      },
+      "storage": {
+        "chronoStorage": {}
+      },
+      "api": {
+        "chrono": {}
+      }
+    }
+  }
+}

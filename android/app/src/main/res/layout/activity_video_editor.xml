@@ -1,0 +1,42 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"> <!-- Set background to black -->
+
+    <!-- Background Video View -->
+    <VideoView
+        android:id="@+id/videoView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Overlay for RecyclerView -->
+    <RelativeLayout
+        android:id="@+id/recyclerViewOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:layout_alignParentBottom="true"
+        android:background="@android:color/black"
+        android:alpha="0.5">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_alignParentBottom="true"
+            android:layout_margin="16dp"/>
+    </RelativeLayout>
+
+    <!-- Checkmark Button (Top Left) -->
+    <ImageButton
+        android:id="@+id/saveButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentLeft="true"
+        android:src="@android:drawable/ic_menu_save"
+        android:contentDescription="Save"
+        android:background="?android:attr/selectableItemBackground"
+        android:layout_margin="16dp"
+        android:padding="8dp" />
+
+</RelativeLayout>

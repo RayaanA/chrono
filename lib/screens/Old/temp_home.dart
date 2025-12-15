@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import 'dart:convert';
+//import '../models/feed.dart';
+//import '../models/ModelProvider.dart';
+import 'package:amplify_api/amplify_api.dart';
+import 'package:amplify_storage_s3/amplify_storage_s3.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  _HomeScreenState createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool? isLocked; // To track if the home screen should be locked
+  List<dynamic>? similarities; // To store the similarities list
+
+  @override
+  void initState() {
+    super.initState();
+    //fetchFeedData();
+  }
+
+  Future<String?> getCurrentUserId() async {
+    try {
+      final authUser = await Amplify.Auth.getCurrentUser();
+      final username = authUser.username; // Retrieve username.
+      final userId = authUser.userId; // Retrieve user ID.
+      return "$userId::$username"; // Concatenate with ::username.
+    } catch (e) {
+      print('Error fetching user ID: $e');
+      return null;
+    }
+  }
+
+  Future<String> getSignedUrl(String key) async {
+    try {
+      final url =
+          await Amplify.Storage.getUrl(path: StoragePath.fromString(key))
+              .result;
+      return url.url.toString();
+    } catch (e) {
+      print('Error generating signed URL: $e');
+      return '';
+    }
+  }
+
+/*
+  Future<feed?> fetchFeedData() async {
+    try {
+      // Fetch the logged-in user's ID
+      final ownerId = await getCurrentUserId();
+      print("owner: ${ownerId}");
+      if (ownerId == null) {
+        print('No user is logged in.');
+        return null;
+      }
+
+      const String query = '''
+      query GetFeed(\$id: ID!) {
+        getFeed(id: \$id) {
+          check
+          similarities {
+            id
+            similarity
+            caption
+            link
+            location
+            owner
+          }
+        }
+      }
+    ''';
+
+      final response = await Amplify.API
+          .query(
+            request: GraphQLRequest<String>(
+              document: query,
+              variables: {'id': ownerId},
+            ),
+          )
+          .response;
+      // Print the raw data for debugging
+
+      if (response.data != null) {
+        final feed = jsonDecode(response.data!); // Use directly if parsed
+        setState(() {
+          isLocked = !(feed['getFeed']['check'] ?? false);
+          similarities = feed['getFeed']['similarities'];
+        });
+      } else {
+        throw Exception('No feed record found for the user.');
+      }
+    } catch (e) {
+      print('Error fetching feed data: $e');
+      setState(() {
+        isLocked = true;
+        similarities = [];
+      });
+    }
+  }
+*/
+  @override
+  Widget build(BuildContext context) {
+    if (isLocked == null) {
+      // Show loading indicator while waiting for data
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Home Screen',
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: Colors.black,
+      ),
+      body: isLocked!
+          ? Center(
+              child: Icon(
+                Icons.lock,
+                size: 150,
+                color: Colors.grey,
+              ),
+            )
+          : PageView.builder(
+              scrollDirection: Axis.vertical,
+              itemCount: similarities?.length ?? 0,
+              itemBuilder: (context, index) {
+                final similarity = similarities![index];
+                return FutureBuilder<String>(
+                  future: getSignedUrl("uploads/${similarity['id']}"),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (snapshot.hasError) {
+                      return const Center(child: Text('Error loading content'));
+                    } else if (snapshot.hasData && snapshot.data != null) {
+                      final url = snapshot.data!;
+                      return Container(
+                        margin: const EdgeInsets.all(8.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(20.0),
+                                child: CachedNetworkImage(
+                                  imageUrl: url,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                  /*
+                                  placeholder: (context, url) => const Center(
+                                    child: CircularProgressIndicator(),
+                                  )
+                                  */
+                                  errorWidget: (context, url, error) =>
+                                      const Icon(Icons.error),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              similarity['caption'] ?? "No Caption",
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              'Posted by: ${similarity['owner'] ?? "Unknown"}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    } else {
+                      return const Center(child: Text('No content available'));
+                    }
+                  },
+                );
+              },
+            ),
+    );
+  }
+}

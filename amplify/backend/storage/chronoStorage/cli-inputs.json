@@ -1,0 +1,14 @@
+{
+  "resourceName": "chronoStorage",
+  "policyUUID": "551cdff7",
+  "bucketName": "chronobucket",
+  "storageAccess": "auth",
+  "guestAccess": [],
+  "authAccess": [
+    "CREATE_AND_UPDATE",
+    "READ",
+    "DELETE"
+  ],
+  "triggerFunction": "S3Trigger8ea9405b",
+  "groupAccess": {}
+}
