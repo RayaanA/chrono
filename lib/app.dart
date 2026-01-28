@@ -1,7 +1,7 @@
 import 'package:chrono/screens/auth_screen.dart';
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
-import 'screens/inbox_screen.dart';
+import 'screens/friends_screen.dart';
 import 'screens/capture/capture_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/profile_screen.dart';
@@ -57,10 +57,12 @@ class _AppState extends State<App> {
       final userProvider = Provider.of<UserProvider>(context, listen: false);
       await userProvider.loadUserDataFromLocalStorage();
 
-      // If user data is not present in local storage, fetch it from Cognito
-      if (userProvider.email == null) {
+      // If user data is not present in local storage or ownerId is missing, fetch it from Cognito
+      if (userProvider.email == null || userProvider.ownerId == null || userProvider.ownerId!.isEmpty) {
+        print('DEBUG: Fetching user data from Cognito (email=${userProvider.email}, ownerId=${userProvider.ownerId})');
         await userProvider.fetchUserData();
       }
+      print('DEBUG: User loaded - ownerId: ${userProvider.ownerId}');
     }
   }
 
@@ -156,10 +158,9 @@ class _AppState extends State<App> {
     // Define the screens
     final List<Widget> screens = [
       HomeScreen(key: homeScreenKey),
-      //location: Provider.of<LocationProvider>(context, listen: false).currentPosition),
       const SearchScreen(),
       const CaptureScreen(),
-      const InboxScreen(),
+      const FriendsScreen(),
       const ProfileScreen(),
     ];
 

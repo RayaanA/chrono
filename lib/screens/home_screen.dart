@@ -497,6 +497,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       //final ownerId = await getCurrentUserId();
       final ownerId = Provider.of<UserProvider>(context, listen: false).ownerId;
+      print('DEBUG: Fetching feed for ownerId: $ownerId');
       if (ownerId == null) {
         print('No user is logged in.');
         return;
@@ -525,11 +526,24 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           )
           .response;
+      print('DEBUG: Feed response.data: ${response.data}');
+      print('DEBUG: Feed response.errors: ${response.errors}');
       if (response.data != null) {
         final feed = jsonDecode(response.data!);
+        final feedData = feed['getFeed'];
+        print('DEBUG: feedData: $feedData');
+        if (feedData == null) {
+          print('DEBUG: getFeed returned null - no feed record found');
+          setState(() {
+            isLocked = true;
+            similarities = [];
+          });
+          return;
+        }
         setState(() {
-          isLocked = !(feed['getFeed']['check'] ?? false);
-          similarities = feed['getFeed']['similarities'];
+          isLocked = !(feedData['check'] ?? false);
+          similarities = feedData['similarities'];
+          print('DEBUG: isLocked=$isLocked, similarities count=${similarities?.length}');
         });
       } else {
         throw Exception('No feed record found for the user.');
@@ -562,44 +576,120 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
-      /*
-      appBar: AppBar(
-        title: const Text(
-          'Home Screen',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: Colors.black,
-      ),*/
       body: RefreshIndicator(
         color: Colors.white,
         backgroundColor: Colors.transparent,
         strokeWidth: 2,
         onRefresh: refreshFeed,
         child: isLocked!
-            ? Center(
-                child: Icon(
-                  Icons.lock,
-                  size: 150,
-                  color: Colors.grey,
-                ),
+            ? ListView(
+                children: [
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.8,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 100,
+                            color: Colors.grey,
+                          ),
+                          const SizedBox(height: 24),
+                          const Text(
+                            'Feed Locked',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 40),
+                            child: Text(
+                              'Post something today to unlock your feed and discover what others are doing!',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey[400],
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              // Navigate to capture screen (index 2)
+                              final appState = context.findAncestorStateOfType<State>();
+                            },
+                            icon: const Icon(Icons.add_a_photo, color: Colors.black),
+                            label: const Text('Create Post'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.black,
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               )
-            : PreloadPageView.builder(
-                preloadPagesCount: 2,
-                scrollDirection: Axis.vertical,
-                itemCount: similarities?.length ?? 0,
-                onPageChanged: (index) {
-                  setState(() {
-                    currentIndex = index;
-                  });
-                },
-                itemBuilder: (context, index) {
-                  return PostWidget(
-                    key: ValueKey(similarities![index]['id']),
-                    data: similarities![index],
-                    location: location,
-                  );
-                },
-              ),
+            : (similarities == null || similarities!.isEmpty)
+                ? ListView(
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.8,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.explore_outlined,
+                                size: 80,
+                                color: Colors.grey[600],
+                              ),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'No posts yet',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Be the first to post and discover others!',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.grey[400],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : PreloadPageView.builder(
+                    preloadPagesCount: 2,
+                    scrollDirection: Axis.vertical,
+                    itemCount: similarities?.length ?? 0,
+                    onPageChanged: (index) {
+                      setState(() {
+                        currentIndex = index;
+                      });
+                    },
+                    itemBuilder: (context, index) {
+                      return PostWidget(
+                        key: ValueKey(similarities![index]['id']),
+                        data: similarities![index],
+                        location: location,
+                      );
+                    },
+                  ),
       ),
     );
   }

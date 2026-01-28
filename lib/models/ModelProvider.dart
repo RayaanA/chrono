@@ -34,7 +34,7 @@ export 'feed.dart';
 
 class ModelProvider implements amplify_core.ModelProviderInterface {
   @override
-  String version = "d1324668072394358fe6e39d7c97a426";
+  String version = "fb2012a90d24dffea817c0d257f98355";
   @override
   List<amplify_core.ModelSchema> modelSchemas = [Friend.schema, Post.schema, User.schema, feed.schema];
   @override

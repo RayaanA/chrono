@@ -4,9 +4,11 @@ import 'package:better_player/better_player.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 //import 'package:video_editor/video_editor.dart';
 
 import '../../app.dart';
+import '../../providers/user_provider.dart';
 
 class VideoPreviewScreen extends StatefulWidget {
   final String capturedFilePath;
@@ -28,6 +30,7 @@ class VideoPreviewScreen extends StatefulWidget {
 class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
   bool _isEditing = false;
   bool _isEditingComplete = false;
+  bool _isPosting = false;
   late String capturedFilePath;
   final TextEditingController _captionController = TextEditingController();
   late BetterPlayerController _betterPlayerController;
@@ -78,11 +81,8 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
   }
 
   Future<void> _submitPost() async {
-    // Use the captured image path (which will now be the edited one if edited)
+    // Use the captured video path
     final filePath = capturedFilePath;
-
-    // Ensure the file path and caption are available
-    if (_captionController.text.isEmpty) return;
 
     // Upload the file to S3
     final s3Path = await uploadFileToS3(filePath);
@@ -103,8 +103,10 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
 
   Future<void> savePostMetadata(String filePath, String caption) async {
     final name = filePath.split('/').last;
+    final ownerId = Provider.of<UserProvider>(context, listen: false).ownerId;
     final createPostInput = {
       'id': name,
+      'owner': ownerId,
       'action': widget.action,
       'caption': caption,
       'location': widget.location,
@@ -115,9 +117,11 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
         document: '''mutation CreatePost(\$input: CreatePostInput!) {
           createPost(input: \$input) {
           id
+          owner
           action
           caption
           location
+          createdAt
           }
         }''',
         variables: {'input': createPostInput},
@@ -195,23 +199,43 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
           Positioned(
             top: MediaQuery.of(context).padding.top + 10,
             right: 10,
-            child: IconButton(
-              icon: const Icon(Icons.send, color: Colors.white),
-              onPressed: () async {
-                // Call the _submitPost function first
-                await _submitPost(); // Ensure the post is submitted before navigating
+            child: _isPosting
+                ? const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    ),
+                  )
+                : IconButton(
+                    icon: const Icon(Icons.send, color: Colors.white),
+                    onPressed: () async {
+                      setState(() {
+                        _isPosting = true;
+                      });
 
-                // After submitting, navigate back to the home screen
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                          App()), // Replace with your HomeScreen
-                  (Route<dynamic> route) =>
-                      false, // Removes all previous routes
-                );
-              },
-            ),
+                      await _submitPost();
+
+                      if (!mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Post shared! Your feed will update soon.'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => App()),
+                        (Route<dynamic> route) => false,
+                      );
+                    },
+                  ),
           ),
 
           // Buttons at the top-left of the screen (edit, redo)

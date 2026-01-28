@@ -7,13 +7,15 @@ type Post @model
   @auth(
     rules: [
       { allow: private, operations: [read] }, # Allow all authenticated users to see posts
-      { allow: owner, operations: [create, update, delete, read] }, # Allow owners users to manage their posts
+      { allow: owner, ownerField: "owner", operations: [create, update, delete, read] }, # Allow owners users to manage their posts
     ]
   ) {
   id: ID! @primaryKey
+  owner: String @index(name: "byOwner", queryField: "postsByOwner")
   action: String
   caption: String
   location: String
+  createdAt: AWSDateTime
 }
 
 type feed @model
@@ -36,6 +38,7 @@ type Similarity {
   caption: String!
   location: String!
   owner: String!
+  action: String
 }
 
 # Users Model (Synced with Cognito)

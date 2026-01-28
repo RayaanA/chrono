@@ -139,7 +139,8 @@ class _PostWidgetState extends State<ProfPostWidget> {
 
   Future<void> _resolveLocation(String location) async {
     try {
-      final parts = location.split(', ');
+      // Handle both "lat,lng" and "lat, lng" formats
+      final parts = location.replaceAll(' ', '').split(',');
       if (parts.length == 2) {
         double latitude = double.parse(parts[0]);
         double longitude = double.parse(parts[1]);

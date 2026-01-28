@@ -60,8 +60,8 @@ class BottomNavigationBarWidget extends StatelessWidget {
               tooltip: '',
             ),
             NavigationDestination(
-              icon: Icon(Icons.inbox),
-              label: 'Inbox',
+              icon: Icon(Icons.people),
+              label: 'Friends',
               tooltip: '',
             ),
             NavigationDestination(

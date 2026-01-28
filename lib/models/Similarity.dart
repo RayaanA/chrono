@@ -30,6 +30,7 @@ class Similarity {
   final String? _caption;
   final String? _location;
   final String? _owner;
+  final String? _action;
 
   double get similarity {
     try {
@@ -83,15 +84,20 @@ class Similarity {
     }
   }
   
-  const Similarity._internal({required this.id, required similarity, required caption, required location, required owner}): _similarity = similarity, _caption = caption, _location = location, _owner = owner;
+  String? get action {
+    return _action;
+  }
   
-  factory Similarity({String? id, required double similarity, required String caption, required String location, required String owner}) {
+  const Similarity._internal({required this.id, required similarity, required caption, required location, required owner, action}): _similarity = similarity, _caption = caption, _location = location, _owner = owner, _action = action;
+  
+  factory Similarity({String? id, required double similarity, required String caption, required String location, required String owner, String? action}) {
     return Similarity._internal(
       id: id == null ? amplify_core.UUID.getUUID() : id,
       similarity: similarity,
       caption: caption,
       location: location,
-      owner: owner);
+      owner: owner,
+      action: action);
   }
   
   bool equals(Object other) {
@@ -106,7 +112,8 @@ class Similarity {
       _similarity == other._similarity &&
       _caption == other._caption &&
       _location == other._location &&
-      _owner == other._owner;
+      _owner == other._owner &&
+      _action == other._action;
   }
   
   @override
@@ -121,19 +128,21 @@ class Similarity {
     buffer.write("similarity=" + (_similarity != null ? _similarity!.toString() : "null") + ", ");
     buffer.write("caption=" + "$_caption" + ", ");
     buffer.write("location=" + "$_location" + ", ");
-    buffer.write("owner=" + "$_owner");
+    buffer.write("owner=" + "$_owner" + ", ");
+    buffer.write("action=" + "$_action");
     buffer.write("}");
     
     return buffer.toString();
   }
   
-  Similarity copyWith({String? id, double? similarity, String? caption, String? location, String? owner}) {
+  Similarity copyWith({String? id, double? similarity, String? caption, String? location, String? owner, String? action}) {
     return Similarity._internal(
       id: id ?? this.id,
       similarity: similarity ?? this.similarity,
       caption: caption ?? this.caption,
       location: location ?? this.location,
-      owner: owner ?? this.owner);
+      owner: owner ?? this.owner,
+      action: action ?? this.action);
   }
   
   Similarity copyWithModelFieldValues({
@@ -141,14 +150,16 @@ class Similarity {
     ModelFieldValue<double>? similarity,
     ModelFieldValue<String>? caption,
     ModelFieldValue<String>? location,
-    ModelFieldValue<String>? owner
+    ModelFieldValue<String>? owner,
+    ModelFieldValue<String?>? action
   }) {
     return Similarity._internal(
       id: id == null ? this.id : id.value,
       similarity: similarity == null ? this.similarity : similarity.value,
       caption: caption == null ? this.caption : caption.value,
       location: location == null ? this.location : location.value,
-      owner: owner == null ? this.owner : owner.value
+      owner: owner == null ? this.owner : owner.value,
+      action: action == null ? this.action : action.value
     );
   }
   
@@ -157,10 +168,11 @@ class Similarity {
       _similarity = (json['similarity'] as num?)?.toDouble(),
       _caption = json['caption'],
       _location = json['location'],
-      _owner = json['owner'];
+      _owner = json['owner'],
+      _action = json['action'];
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'similarity': _similarity, 'caption': _caption, 'location': _location, 'owner': _owner
+    'id': id, 'similarity': _similarity, 'caption': _caption, 'location': _location, 'owner': _owner, 'action': _action
   };
   
   Map<String, Object?> toMap() => {
@@ -168,7 +180,8 @@ class Similarity {
     'similarity': _similarity,
     'caption': _caption,
     'location': _location,
-    'owner': _owner
+    'owner': _owner,
+    'action': _action
   };
 
   static var schema = amplify_core.Model.defineSchema(define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
@@ -202,6 +215,12 @@ class Similarity {
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.customTypeField(
       fieldName: 'owner',
       isRequired: true,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.customTypeField(
+      fieldName: 'action',
+      isRequired: false,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
     ));
   });

@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pro_image_editor/modules/main_editor/main_editor.dart';
+import 'package:provider/provider.dart';
 
 import '../../app.dart';
+import '../../providers/user_provider.dart';
 
 class ImagePreviewScreen extends StatefulWidget {
   final String capturedFilePath;
@@ -30,6 +32,7 @@ class ImagePreviewScreen extends StatefulWidget {
 class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
   bool _isEditing = false;
   bool _isEditingComplete = false;
+  bool _isPosting = false;
   late String capturedFilePath;
   final TextEditingController _captionController = TextEditingController();
 
@@ -73,9 +76,6 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
     // Use the captured image path (which will now be the edited one if edited)
     final filePath = capturedFilePath;
 
-    // Ensure the file path and caption are available
-    if (_captionController.text.isEmpty) return;
-
     // Upload the file to S3
     final s3Path = await uploadFileToS3(filePath);
     if (s3Path != null) {
@@ -94,8 +94,10 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
 
   Future<void> savePostMetadata(String filePath, String caption) async {
     final name = filePath.split('/').last;
+    final ownerId = Provider.of<UserProvider>(context, listen: false).ownerId;
     final createPostInput = {
       'id': name,
+      'owner': ownerId,
       'action': widget.action,
       'caption': caption,
       'location': widget.location,
@@ -106,9 +108,11 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
         document: '''mutation CreatePost(\$input: CreatePostInput!) {
         createPost(input: \$input) {
           id
+          owner
           action
           caption
           location
+          createdAt
         }
       }''',
         variables: {'input': createPostInput},
@@ -186,23 +190,43 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
           Positioned(
             top: MediaQuery.of(context).padding.top + 10,
             right: 10,
-            child: IconButton(
-              icon: const Icon(Icons.send, color: Colors.white),
-              onPressed: () async {
-                // Call the _submitPost function first
-                await _submitPost(); // Ensure the post is submitted before navigating
+            child: _isPosting
+                ? const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    ),
+                  )
+                : IconButton(
+                    icon: const Icon(Icons.send, color: Colors.white),
+                    onPressed: () async {
+                      setState(() {
+                        _isPosting = true;
+                      });
 
-                // After submitting, navigate back to the home screen
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                          App()), // Replace with your HomeScreen
-                  (Route<dynamic> route) =>
-                      false, // Removes all previous routes
-                );
-              },
-            ),
+                      await _submitPost();
+
+                      if (!mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Post shared! Your feed will update soon.'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => App()),
+                        (Route<dynamic> route) => false,
+                      );
+                    },
+                  ),
           ),
           Positioned(
             top: MediaQuery.of(context).padding.top + 100,

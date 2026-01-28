@@ -27,6 +27,7 @@ import 'package:amplify_core/amplify_core.dart' as amplify_core;
 class Post extends amplify_core.Model {
   static const classType = const _PostModelType();
   final String id;
+  final String? _owner;
   final String? _action;
   final String? _caption;
   final String? _location;
@@ -44,6 +45,10 @@ class Post extends amplify_core.Model {
       return PostModelIdentifier(
         id: id
       );
+  }
+  
+  String? get owner {
+    return _owner;
   }
   
   String? get action {
@@ -66,14 +71,16 @@ class Post extends amplify_core.Model {
     return _updatedAt;
   }
   
-  const Post._internal({required this.id, action, caption, location, createdAt, updatedAt}): _action = action, _caption = caption, _location = location, _createdAt = createdAt, _updatedAt = updatedAt;
+  const Post._internal({required this.id, owner, action, caption, location, createdAt, updatedAt}): _owner = owner, _action = action, _caption = caption, _location = location, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory Post({String? id, String? action, String? caption, String? location}) {
+  factory Post({String? id, String? owner, String? action, String? caption, String? location, amplify_core.TemporalDateTime? createdAt}) {
     return Post._internal(
       id: id == null ? amplify_core.UUID.getUUID() : id,
+      owner: owner,
       action: action,
       caption: caption,
-      location: location);
+      location: location,
+      createdAt: createdAt);
   }
   
   bool equals(Object other) {
@@ -85,9 +92,11 @@ class Post extends amplify_core.Model {
     if (identical(other, this)) return true;
     return other is Post &&
       id == other.id &&
+      _owner == other._owner &&
       _action == other._action &&
       _caption == other._caption &&
-      _location == other._location;
+      _location == other._location &&
+      _createdAt == other._createdAt;
   }
   
   @override
@@ -99,6 +108,7 @@ class Post extends amplify_core.Model {
     
     buffer.write("Post {");
     buffer.write("id=" + "$id" + ", ");
+    buffer.write("owner=" + "$_owner" + ", ");
     buffer.write("action=" + "$_action" + ", ");
     buffer.write("caption=" + "$_caption" + ", ");
     buffer.write("location=" + "$_location" + ", ");
@@ -109,29 +119,36 @@ class Post extends amplify_core.Model {
     return buffer.toString();
   }
   
-  Post copyWith({String? action, String? caption, String? location}) {
+  Post copyWith({String? owner, String? action, String? caption, String? location, amplify_core.TemporalDateTime? createdAt}) {
     return Post._internal(
       id: id,
+      owner: owner ?? this.owner,
       action: action ?? this.action,
       caption: caption ?? this.caption,
-      location: location ?? this.location);
+      location: location ?? this.location,
+      createdAt: createdAt ?? this.createdAt);
   }
   
   Post copyWithModelFieldValues({
+    ModelFieldValue<String?>? owner,
     ModelFieldValue<String?>? action,
     ModelFieldValue<String?>? caption,
-    ModelFieldValue<String?>? location
+    ModelFieldValue<String?>? location,
+    ModelFieldValue<amplify_core.TemporalDateTime?>? createdAt
   }) {
     return Post._internal(
       id: id,
+      owner: owner == null ? this.owner : owner.value,
       action: action == null ? this.action : action.value,
       caption: caption == null ? this.caption : caption.value,
-      location: location == null ? this.location : location.value
+      location: location == null ? this.location : location.value,
+      createdAt: createdAt == null ? this.createdAt : createdAt.value
     );
   }
   
   Post.fromJson(Map<String, dynamic> json)  
     : id = json['id'],
+      _owner = json['owner'],
       _action = json['action'],
       _caption = json['caption'],
       _location = json['location'],
@@ -139,11 +156,12 @@ class Post extends amplify_core.Model {
       _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'action': _action, 'caption': _caption, 'location': _location, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'owner': _owner, 'action': _action, 'caption': _caption, 'location': _location, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
   
   Map<String, Object?> toMap() => {
     'id': id,
+    'owner': _owner,
     'action': _action,
     'caption': _caption,
     'location': _location,
@@ -153,9 +171,11 @@ class Post extends amplify_core.Model {
 
   static final amplify_core.QueryModelIdentifier<PostModelIdentifier> MODEL_IDENTIFIER = amplify_core.QueryModelIdentifier<PostModelIdentifier>();
   static final ID = amplify_core.QueryField(fieldName: "id");
+  static final OWNER = amplify_core.QueryField(fieldName: "owner");
   static final ACTION = amplify_core.QueryField(fieldName: "action");
   static final CAPTION = amplify_core.QueryField(fieldName: "caption");
   static final LOCATION = amplify_core.QueryField(fieldName: "location");
+  static final CREATEDAT = amplify_core.QueryField(fieldName: "createdAt");
   static var schema = amplify_core.Model.defineSchema(define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "Post";
     modelSchemaDefinition.pluralName = "Posts";
@@ -180,10 +200,17 @@ class Post extends amplify_core.Model {
     ];
     
     modelSchemaDefinition.indexes = [
-      amplify_core.ModelIndex(fields: const ["id"], name: null)
+      amplify_core.ModelIndex(fields: const ["id"], name: null),
+      amplify_core.ModelIndex(fields: const ["owner"], name: "byOwner")
     ];
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.id());
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: Post.OWNER,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
       key: Post.ACTION,
@@ -203,10 +230,9 @@ class Post extends amplify_core.Model {
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
     ));
     
-    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.nonQueryField(
-      fieldName: 'createdAt',
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: Post.CREATEDAT,
       isRequired: false,
-      isReadOnly: true,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.dateTime)
     ));
     

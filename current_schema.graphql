@@ -1,0 +1,553 @@
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+type Friend {
+  createdAt: AWSDateTime!
+  friendId: ID!
+  owner: String
+  status: String!
+  updatedAt: AWSDateTime!
+  userId: ID!
+}
+
+type ModelFeedConnection {
+  items: [feed]!
+  nextToken: String
+}
+
+type ModelFriendConnection {
+  items: [Friend]!
+  nextToken: String
+}
+
+type ModelPostConnection {
+  items: [Post]!
+  nextToken: String
+}
+
+type ModelUserConnection {
+  items: [User]!
+  nextToken: String
+}
+
+type Mutation {
+  createFeed(condition: ModelFeedConditionInput, input: CreateFeedInput!): feed
+  createFriend(condition: ModelFriendConditionInput, input: CreateFriendInput!): Friend
+  createPost(condition: ModelPostConditionInput, input: CreatePostInput!): Post
+  createUser(condition: ModelUserConditionInput, input: CreateUserInput!): User
+  deleteFeed(condition: ModelFeedConditionInput, input: DeleteFeedInput!): feed
+  deleteFriend(condition: ModelFriendConditionInput, input: DeleteFriendInput!): Friend
+  deletePost(condition: ModelPostConditionInput, input: DeletePostInput!): Post
+  deleteUser(condition: ModelUserConditionInput, input: DeleteUserInput!): User
+  updateFeed(condition: ModelFeedConditionInput, input: UpdateFeedInput!): feed
+  updateFriend(condition: ModelFriendConditionInput, input: UpdateFriendInput!): Friend
+  updatePost(condition: ModelPostConditionInput, input: UpdatePostInput!): Post
+  updateUser(condition: ModelUserConditionInput, input: UpdateUserInput!): User
+}
+
+type Post {
+  action: String
+  caption: String
+  createdAt: AWSDateTime
+  id: ID!
+  location: String
+  owner: String
+  updatedAt: AWSDateTime!
+}
+
+type Query {
+  friendsByFriendIdAndStatus(filter: ModelFriendFilterInput, friendId: ID!, limit: Int, nextToken: String, sortDirection: ModelSortDirection, status: ModelStringKeyConditionInput): ModelFriendConnection
+  getFeed(id: ID!): feed
+  getFriend(userId: ID!): Friend
+  getPost(id: ID!): Post
+  getUser(id: ID!): User
+  listFeeds(filter: ModelFeedFilterInput, id: ID, limit: Int, nextToken: String, sortDirection: ModelSortDirection): ModelFeedConnection
+  listFriends(filter: ModelFriendFilterInput, limit: Int, nextToken: String, sortDirection: ModelSortDirection, userId: ID): ModelFriendConnection
+  listPosts(filter: ModelPostFilterInput, id: ID, limit: Int, nextToken: String, sortDirection: ModelSortDirection): ModelPostConnection
+  listUsers(filter: ModelUserFilterInput, id: ID, limit: Int, nextToken: String, sortDirection: ModelSortDirection): ModelUserConnection
+  postsByOwner(filter: ModelPostFilterInput, limit: Int, nextToken: String, owner: String!, sortDirection: ModelSortDirection): ModelPostConnection
+}
+
+type Similarity {
+  caption: String!
+  id: String!
+  location: String!
+  owner: String!
+  similarity: Float!
+}
+
+type Subscription {
+  onCreateFeed(filter: ModelSubscriptionFeedFilterInput): feed @aws_subscribe(mutations : ["createFeed"])
+  onCreateFriend(filter: ModelSubscriptionFriendFilterInput, owner: String): Friend @aws_subscribe(mutations : ["createFriend"])
+  onCreatePost(filter: ModelSubscriptionPostFilterInput, owner: String): Post @aws_subscribe(mutations : ["createPost"])
+  onCreateUser(filter: ModelSubscriptionUserFilterInput): User @aws_subscribe(mutations : ["createUser"])
+  onDeleteFeed(filter: ModelSubscriptionFeedFilterInput): feed @aws_subscribe(mutations : ["deleteFeed"])
+  onDeleteFriend(filter: ModelSubscriptionFriendFilterInput, owner: String): Friend @aws_subscribe(mutations : ["deleteFriend"])
+  onDeletePost(filter: ModelSubscriptionPostFilterInput, owner: String): Post @aws_subscribe(mutations : ["deletePost"])
+  onDeleteUser(filter: ModelSubscriptionUserFilterInput): User @aws_subscribe(mutations : ["deleteUser"])
+  onUpdateFeed(filter: ModelSubscriptionFeedFilterInput): feed @aws_subscribe(mutations : ["updateFeed"])
+  onUpdateFriend(filter: ModelSubscriptionFriendFilterInput, owner: String): Friend @aws_subscribe(mutations : ["updateFriend"])
+  onUpdatePost(filter: ModelSubscriptionPostFilterInput, owner: String): Post @aws_subscribe(mutations : ["updatePost"])
+  onUpdateUser(filter: ModelSubscriptionUserFilterInput): User @aws_subscribe(mutations : ["updateUser"])
+}
+
+type User {
+  address: String
+  birthdate: AWSDate
+  createdAt: AWSDateTime!
+  email: String!
+  gender: String
+  id: ID!
+  name: String
+  phoneNumber: String
+  picture: String
+  preferredUsername: String
+  profile: String
+  profilePictureUrl: String
+  updatedAt: AWSDateTime!
+  username: String!
+}
+
+type feed {
+  check: Boolean
+  createdAt: AWSDateTime!
+  id: ID!
+  postID: String
+  similarities: [Similarity]
+  updatedAt: AWSDateTime!
+}
+
+enum ModelAttributeTypes {
+  _null
+  binary
+  binarySet
+  bool
+  list
+  map
+  number
+  numberSet
+  string
+  stringSet
+}
+
+enum ModelSortDirection {
+  ASC
+  DESC
+}
+
+input CreateFeedInput {
+  check: Boolean
+  createdAt: AWSDateTime
+  id: ID
+  postID: String
+  similarities: [SimilarityInput]
+  updatedAt: AWSDateTime
+}
+
+input CreateFriendInput {
+  createdAt: AWSDateTime
+  friendId: ID!
+  status: String!
+  updatedAt: AWSDateTime
+  userId: ID!
+}
+
+input CreatePostInput {
+  action: String
+  caption: String
+  createdAt: AWSDateTime
+  id: ID
+  location: String
+  owner: String
+}
+
+input CreateUserInput {
+  address: String
+  birthdate: AWSDate
+  createdAt: AWSDateTime
+  email: String!
+  gender: String
+  id: ID
+  name: String
+  phoneNumber: String
+  picture: String
+  preferredUsername: String
+  profile: String
+  profilePictureUrl: String
+  updatedAt: AWSDateTime
+  username: String!
+}
+
+input DeleteFeedInput {
+  id: ID!
+}
+
+input DeleteFriendInput {
+  userId: ID!
+}
+
+input DeletePostInput {
+  id: ID!
+}
+
+input DeleteUserInput {
+  id: ID!
+}
+
+input ModelBooleanInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  eq: Boolean
+  ne: Boolean
+}
+
+input ModelFeedConditionInput {
+  and: [ModelFeedConditionInput]
+  check: ModelBooleanInput
+  createdAt: ModelStringInput
+  not: ModelFeedConditionInput
+  or: [ModelFeedConditionInput]
+  postID: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input ModelFeedFilterInput {
+  and: [ModelFeedFilterInput]
+  check: ModelBooleanInput
+  createdAt: ModelStringInput
+  id: ModelIDInput
+  not: ModelFeedFilterInput
+  or: [ModelFeedFilterInput]
+  postID: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input ModelFloatInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  between: [Float]
+  eq: Float
+  ge: Float
+  gt: Float
+  le: Float
+  lt: Float
+  ne: Float
+}
+
+input ModelFriendConditionInput {
+  and: [ModelFriendConditionInput]
+  createdAt: ModelStringInput
+  friendId: ModelIDInput
+  not: ModelFriendConditionInput
+  or: [ModelFriendConditionInput]
+  owner: ModelStringInput
+  status: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input ModelFriendFilterInput {
+  and: [ModelFriendFilterInput]
+  createdAt: ModelStringInput
+  friendId: ModelIDInput
+  id: ModelIDInput
+  not: ModelFriendFilterInput
+  or: [ModelFriendFilterInput]
+  owner: ModelStringInput
+  status: ModelStringInput
+  updatedAt: ModelStringInput
+  userId: ModelIDInput
+}
+
+input ModelIDInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  beginsWith: ID
+  between: [ID]
+  contains: ID
+  eq: ID
+  ge: ID
+  gt: ID
+  le: ID
+  lt: ID
+  ne: ID
+  notContains: ID
+  size: ModelSizeInput
+}
+
+input ModelIntInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  between: [Int]
+  eq: Int
+  ge: Int
+  gt: Int
+  le: Int
+  lt: Int
+  ne: Int
+}
+
+input ModelPostConditionInput {
+  action: ModelStringInput
+  and: [ModelPostConditionInput]
+  caption: ModelStringInput
+  createdAt: ModelStringInput
+  location: ModelStringInput
+  not: ModelPostConditionInput
+  or: [ModelPostConditionInput]
+  owner: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input ModelPostFilterInput {
+  action: ModelStringInput
+  and: [ModelPostFilterInput]
+  caption: ModelStringInput
+  createdAt: ModelStringInput
+  id: ModelIDInput
+  location: ModelStringInput
+  not: ModelPostFilterInput
+  or: [ModelPostFilterInput]
+  owner: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input ModelSizeInput {
+  between: [Int]
+  eq: Int
+  ge: Int
+  gt: Int
+  le: Int
+  lt: Int
+  ne: Int
+}
+
+input ModelStringInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  beginsWith: String
+  between: [String]
+  contains: String
+  eq: String
+  ge: String
+  gt: String
+  le: String
+  lt: String
+  ne: String
+  notContains: String
+  size: ModelSizeInput
+}
+
+input ModelStringKeyConditionInput {
+  beginsWith: String
+  between: [String]
+  eq: String
+  ge: String
+  gt: String
+  le: String
+  lt: String
+}
+
+input ModelSubscriptionBooleanInput {
+  eq: Boolean
+  ne: Boolean
+}
+
+input ModelSubscriptionFeedFilterInput {
+  and: [ModelSubscriptionFeedFilterInput]
+  check: ModelSubscriptionBooleanInput
+  createdAt: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  or: [ModelSubscriptionFeedFilterInput]
+  postID: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+}
+
+input ModelSubscriptionFloatInput {
+  between: [Float]
+  eq: Float
+  ge: Float
+  gt: Float
+  in: [Float]
+  le: Float
+  lt: Float
+  ne: Float
+  notIn: [Float]
+}
+
+input ModelSubscriptionFriendFilterInput {
+  and: [ModelSubscriptionFriendFilterInput]
+  createdAt: ModelSubscriptionStringInput
+  friendId: ModelSubscriptionIDInput
+  id: ModelSubscriptionIDInput
+  or: [ModelSubscriptionFriendFilterInput]
+  owner: ModelStringInput
+  status: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  userId: ModelSubscriptionIDInput
+}
+
+input ModelSubscriptionIDInput {
+  beginsWith: ID
+  between: [ID]
+  contains: ID
+  eq: ID
+  ge: ID
+  gt: ID
+  in: [ID]
+  le: ID
+  lt: ID
+  ne: ID
+  notContains: ID
+  notIn: [ID]
+}
+
+input ModelSubscriptionIntInput {
+  between: [Int]
+  eq: Int
+  ge: Int
+  gt: Int
+  in: [Int]
+  le: Int
+  lt: Int
+  ne: Int
+  notIn: [Int]
+}
+
+input ModelSubscriptionPostFilterInput {
+  action: ModelSubscriptionStringInput
+  and: [ModelSubscriptionPostFilterInput]
+  caption: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  location: ModelSubscriptionStringInput
+  or: [ModelSubscriptionPostFilterInput]
+  owner: ModelStringInput
+  updatedAt: ModelSubscriptionStringInput
+}
+
+input ModelSubscriptionStringInput {
+  beginsWith: String
+  between: [String]
+  contains: String
+  eq: String
+  ge: String
+  gt: String
+  in: [String]
+  le: String
+  lt: String
+  ne: String
+  notContains: String
+  notIn: [String]
+}
+
+input ModelSubscriptionUserFilterInput {
+  address: ModelSubscriptionStringInput
+  and: [ModelSubscriptionUserFilterInput]
+  birthdate: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  email: ModelSubscriptionStringInput
+  gender: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  name: ModelSubscriptionStringInput
+  or: [ModelSubscriptionUserFilterInput]
+  phoneNumber: ModelSubscriptionStringInput
+  picture: ModelSubscriptionStringInput
+  preferredUsername: ModelSubscriptionStringInput
+  profile: ModelSubscriptionStringInput
+  profilePictureUrl: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  username: ModelSubscriptionStringInput
+}
+
+input ModelUserConditionInput {
+  address: ModelStringInput
+  and: [ModelUserConditionInput]
+  birthdate: ModelStringInput
+  createdAt: ModelStringInput
+  email: ModelStringInput
+  gender: ModelStringInput
+  name: ModelStringInput
+  not: ModelUserConditionInput
+  or: [ModelUserConditionInput]
+  phoneNumber: ModelStringInput
+  picture: ModelStringInput
+  preferredUsername: ModelStringInput
+  profile: ModelStringInput
+  profilePictureUrl: ModelStringInput
+  updatedAt: ModelStringInput
+  username: ModelStringInput
+}
+
+input ModelUserFilterInput {
+  address: ModelStringInput
+  and: [ModelUserFilterInput]
+  birthdate: ModelStringInput
+  createdAt: ModelStringInput
+  email: ModelStringInput
+  gender: ModelStringInput
+  id: ModelIDInput
+  name: ModelStringInput
+  not: ModelUserFilterInput
+  or: [ModelUserFilterInput]
+  phoneNumber: ModelStringInput
+  picture: ModelStringInput
+  preferredUsername: ModelStringInput
+  profile: ModelStringInput
+  profilePictureUrl: ModelStringInput
+  updatedAt: ModelStringInput
+  username: ModelStringInput
+}
+
+input SimilarityInput {
+  caption: String!
+  id: String!
+  location: String!
+  owner: String!
+  similarity: Float!
+}
+
+input UpdateFeedInput {
+  check: Boolean
+  createdAt: AWSDateTime
+  id: ID!
+  postID: String
+  similarities: [SimilarityInput]
+  updatedAt: AWSDateTime
+}
+
+input UpdateFriendInput {
+  createdAt: AWSDateTime
+  friendId: ID
+  status: String
+  updatedAt: AWSDateTime
+  userId: ID!
+}
+
+input UpdatePostInput {
+  action: String
+  caption: String
+  createdAt: AWSDateTime
+  id: ID!
+  location: String
+  owner: String
+}
+
+input UpdateUserInput {
+  address: String
+  birthdate: AWSDate
+  createdAt: AWSDateTime
+  email: String
+  gender: String
+  id: ID!
+  name: String
+  phoneNumber: String
+  picture: String
+  preferredUsername: String
+  profile: String
+  profilePictureUrl: String
+  updatedAt: AWSDateTime
+  username: String
+}

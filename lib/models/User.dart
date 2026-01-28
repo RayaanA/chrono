@@ -30,8 +30,16 @@ class User extends amplify_core.Model {
   final String? _username;
   final String? _email;
   final String? _profilePictureUrl;
-  final amplify_core.TemporalDateTime? _createdAt;
+  final String? _address;
+  final amplify_core.TemporalDate? _birthdate;
+  final String? _gender;
+  final String? _name;
+  final String? _phoneNumber;
+  final String? _preferredUsername;
+  final String? _picture;
+  final String? _profile;
   final amplify_core.TemporalDateTime? _updatedAt;
+  final amplify_core.TemporalDateTime? _createdAt;
 
   @override
   getInstanceType() => classType;
@@ -76,17 +84,36 @@ class User extends amplify_core.Model {
     return _profilePictureUrl;
   }
   
-  amplify_core.TemporalDateTime get createdAt {
-    try {
-      return _createdAt!;
-    } catch(e) {
-      throw amplify_core.AmplifyCodeGenModelException(
-          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
-          recoverySuggestion:
-            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
-          underlyingException: e.toString()
-          );
-    }
+  String? get address {
+    return _address;
+  }
+  
+  amplify_core.TemporalDate? get birthdate {
+    return _birthdate;
+  }
+  
+  String? get gender {
+    return _gender;
+  }
+  
+  String? get name {
+    return _name;
+  }
+  
+  String? get phoneNumber {
+    return _phoneNumber;
+  }
+  
+  String? get preferredUsername {
+    return _preferredUsername;
+  }
+  
+  String? get picture {
+    return _picture;
+  }
+  
+  String? get profile {
+    return _profile;
   }
   
   amplify_core.TemporalDateTime get updatedAt {
@@ -102,16 +129,37 @@ class User extends amplify_core.Model {
     }
   }
   
-  const User._internal({required this.id, required username, required email, profilePictureUrl, required createdAt, required updatedAt}): _username = username, _email = email, _profilePictureUrl = profilePictureUrl, _createdAt = createdAt, _updatedAt = updatedAt;
+  amplify_core.TemporalDateTime get createdAt {
+    try {
+      return _createdAt!;
+    } catch(e) {
+      throw amplify_core.AmplifyCodeGenModelException(
+          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
+          recoverySuggestion:
+            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
+          underlyingException: e.toString()
+          );
+    }
+  }
   
-  factory User({String? id, required String username, required String email, String? profilePictureUrl, required amplify_core.TemporalDateTime createdAt, required amplify_core.TemporalDateTime updatedAt}) {
+  const User._internal({required this.id, required username, required email, profilePictureUrl, address, birthdate, gender, name, phoneNumber, preferredUsername, picture, profile, required updatedAt, required createdAt}): _username = username, _email = email, _profilePictureUrl = profilePictureUrl, _address = address, _birthdate = birthdate, _gender = gender, _name = name, _phoneNumber = phoneNumber, _preferredUsername = preferredUsername, _picture = picture, _profile = profile, _updatedAt = updatedAt, _createdAt = createdAt;
+  
+  factory User({String? id, required String username, required String email, String? profilePictureUrl, String? address, amplify_core.TemporalDate? birthdate, String? gender, String? name, String? phoneNumber, String? preferredUsername, String? picture, String? profile, required amplify_core.TemporalDateTime updatedAt, required amplify_core.TemporalDateTime createdAt}) {
     return User._internal(
       id: id == null ? amplify_core.UUID.getUUID() : id,
       username: username,
       email: email,
       profilePictureUrl: profilePictureUrl,
-      createdAt: createdAt,
-      updatedAt: updatedAt);
+      address: address,
+      birthdate: birthdate,
+      gender: gender,
+      name: name,
+      phoneNumber: phoneNumber,
+      preferredUsername: preferredUsername,
+      picture: picture,
+      profile: profile,
+      updatedAt: updatedAt,
+      createdAt: createdAt);
   }
   
   bool equals(Object other) {
@@ -126,8 +174,16 @@ class User extends amplify_core.Model {
       _username == other._username &&
       _email == other._email &&
       _profilePictureUrl == other._profilePictureUrl &&
-      _createdAt == other._createdAt &&
-      _updatedAt == other._updatedAt;
+      _address == other._address &&
+      _birthdate == other._birthdate &&
+      _gender == other._gender &&
+      _name == other._name &&
+      _phoneNumber == other._phoneNumber &&
+      _preferredUsername == other._preferredUsername &&
+      _picture == other._picture &&
+      _profile == other._profile &&
+      _updatedAt == other._updatedAt &&
+      _createdAt == other._createdAt;
   }
   
   @override
@@ -142,37 +198,69 @@ class User extends amplify_core.Model {
     buffer.write("username=" + "$_username" + ", ");
     buffer.write("email=" + "$_email" + ", ");
     buffer.write("profilePictureUrl=" + "$_profilePictureUrl" + ", ");
-    buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
-    buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
+    buffer.write("address=" + "$_address" + ", ");
+    buffer.write("birthdate=" + (_birthdate != null ? _birthdate!.format() : "null") + ", ");
+    buffer.write("gender=" + "$_gender" + ", ");
+    buffer.write("name=" + "$_name" + ", ");
+    buffer.write("phoneNumber=" + "$_phoneNumber" + ", ");
+    buffer.write("preferredUsername=" + "$_preferredUsername" + ", ");
+    buffer.write("picture=" + "$_picture" + ", ");
+    buffer.write("profile=" + "$_profile" + ", ");
+    buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null") + ", ");
+    buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null"));
     buffer.write("}");
     
     return buffer.toString();
   }
   
-  User copyWith({String? username, String? email, String? profilePictureUrl, amplify_core.TemporalDateTime? createdAt, amplify_core.TemporalDateTime? updatedAt}) {
+  User copyWith({String? username, String? email, String? profilePictureUrl, String? address, amplify_core.TemporalDate? birthdate, String? gender, String? name, String? phoneNumber, String? preferredUsername, String? picture, String? profile, amplify_core.TemporalDateTime? updatedAt, amplify_core.TemporalDateTime? createdAt}) {
     return User._internal(
       id: id,
       username: username ?? this.username,
       email: email ?? this.email,
       profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt);
+      address: address ?? this.address,
+      birthdate: birthdate ?? this.birthdate,
+      gender: gender ?? this.gender,
+      name: name ?? this.name,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      preferredUsername: preferredUsername ?? this.preferredUsername,
+      picture: picture ?? this.picture,
+      profile: profile ?? this.profile,
+      updatedAt: updatedAt ?? this.updatedAt,
+      createdAt: createdAt ?? this.createdAt);
   }
   
   User copyWithModelFieldValues({
     ModelFieldValue<String>? username,
     ModelFieldValue<String>? email,
     ModelFieldValue<String?>? profilePictureUrl,
-    ModelFieldValue<amplify_core.TemporalDateTime>? createdAt,
-    ModelFieldValue<amplify_core.TemporalDateTime>? updatedAt
+    ModelFieldValue<String?>? address,
+    ModelFieldValue<amplify_core.TemporalDate?>? birthdate,
+    ModelFieldValue<String?>? gender,
+    ModelFieldValue<String?>? name,
+    ModelFieldValue<String?>? phoneNumber,
+    ModelFieldValue<String?>? preferredUsername,
+    ModelFieldValue<String?>? picture,
+    ModelFieldValue<String?>? profile,
+    ModelFieldValue<amplify_core.TemporalDateTime>? updatedAt,
+    ModelFieldValue<amplify_core.TemporalDateTime>? createdAt
   }) {
     return User._internal(
       id: id,
       username: username == null ? this.username : username.value,
       email: email == null ? this.email : email.value,
       profilePictureUrl: profilePictureUrl == null ? this.profilePictureUrl : profilePictureUrl.value,
-      createdAt: createdAt == null ? this.createdAt : createdAt.value,
-      updatedAt: updatedAt == null ? this.updatedAt : updatedAt.value
+      address: address == null ? this.address : address.value,
+      birthdate: birthdate == null ? this.birthdate : birthdate.value,
+      gender: gender == null ? this.gender : gender.value,
+      name: name == null ? this.name : name.value,
+      phoneNumber: phoneNumber == null ? this.phoneNumber : phoneNumber.value,
+      preferredUsername: preferredUsername == null ? this.preferredUsername : preferredUsername.value,
+      picture: picture == null ? this.picture : picture.value,
+      profile: profile == null ? this.profile : profile.value,
+      updatedAt: updatedAt == null ? this.updatedAt : updatedAt.value,
+      createdAt: createdAt == null ? this.createdAt : createdAt.value
     );
   }
   
@@ -181,11 +269,19 @@ class User extends amplify_core.Model {
       _username = json['username'],
       _email = json['email'],
       _profilePictureUrl = json['profilePictureUrl'],
-      _createdAt = json['createdAt'] != null ? amplify_core.TemporalDateTime.fromString(json['createdAt']) : null,
-      _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null;
+      _address = json['address'],
+      _birthdate = json['birthdate'] != null ? amplify_core.TemporalDate.fromString(json['birthdate']) : null,
+      _gender = json['gender'],
+      _name = json['name'],
+      _phoneNumber = json['phoneNumber'],
+      _preferredUsername = json['preferredUsername'],
+      _picture = json['picture'],
+      _profile = json['profile'],
+      _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null,
+      _createdAt = json['createdAt'] != null ? amplify_core.TemporalDateTime.fromString(json['createdAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'username': _username, 'email': _email, 'profilePictureUrl': _profilePictureUrl, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'username': _username, 'email': _email, 'profilePictureUrl': _profilePictureUrl, 'address': _address, 'birthdate': _birthdate?.format(), 'gender': _gender, 'name': _name, 'phoneNumber': _phoneNumber, 'preferredUsername': _preferredUsername, 'picture': _picture, 'profile': _profile, 'updatedAt': _updatedAt?.format(), 'createdAt': _createdAt?.format()
   };
   
   Map<String, Object?> toMap() => {
@@ -193,8 +289,16 @@ class User extends amplify_core.Model {
     'username': _username,
     'email': _email,
     'profilePictureUrl': _profilePictureUrl,
-    'createdAt': _createdAt,
-    'updatedAt': _updatedAt
+    'address': _address,
+    'birthdate': _birthdate,
+    'gender': _gender,
+    'name': _name,
+    'phoneNumber': _phoneNumber,
+    'preferredUsername': _preferredUsername,
+    'picture': _picture,
+    'profile': _profile,
+    'updatedAt': _updatedAt,
+    'createdAt': _createdAt
   };
 
   static final amplify_core.QueryModelIdentifier<UserModelIdentifier> MODEL_IDENTIFIER = amplify_core.QueryModelIdentifier<UserModelIdentifier>();
@@ -202,8 +306,16 @@ class User extends amplify_core.Model {
   static final USERNAME = amplify_core.QueryField(fieldName: "username");
   static final EMAIL = amplify_core.QueryField(fieldName: "email");
   static final PROFILEPICTUREURL = amplify_core.QueryField(fieldName: "profilePictureUrl");
-  static final CREATEDAT = amplify_core.QueryField(fieldName: "createdAt");
+  static final ADDRESS = amplify_core.QueryField(fieldName: "address");
+  static final BIRTHDATE = amplify_core.QueryField(fieldName: "birthdate");
+  static final GENDER = amplify_core.QueryField(fieldName: "gender");
+  static final NAME = amplify_core.QueryField(fieldName: "name");
+  static final PHONENUMBER = amplify_core.QueryField(fieldName: "phoneNumber");
+  static final PREFERREDUSERNAME = amplify_core.QueryField(fieldName: "preferredUsername");
+  static final PICTURE = amplify_core.QueryField(fieldName: "picture");
+  static final PROFILE = amplify_core.QueryField(fieldName: "profile");
   static final UPDATEDAT = amplify_core.QueryField(fieldName: "updatedAt");
+  static final CREATEDAT = amplify_core.QueryField(fieldName: "createdAt");
   static var schema = amplify_core.Model.defineSchema(define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "User";
     modelSchemaDefinition.pluralName = "Users";
@@ -241,13 +353,61 @@ class User extends amplify_core.Model {
     ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
-      key: User.CREATEDAT,
+      key: User.ADDRESS,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.BIRTHDATE,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.date)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.GENDER,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.NAME,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.PHONENUMBER,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.PREFERREDUSERNAME,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.PICTURE,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.PROFILE,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: User.UPDATEDAT,
       isRequired: true,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.dateTime)
     ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
-      key: User.UPDATEDAT,
+      key: User.CREATEDAT,
       isRequired: true,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.dateTime)
     ));
